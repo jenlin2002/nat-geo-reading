@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 16 (Easy) · How Machines Learn</title>
+  <style>
+  :root{
+    --ink:#1a1a1a;
+    --parchment:#faf6ec;
+    --parchment-dark:#f0e9d8;
+    --natgeo-yellow:#ffcc00;
+    --teal:#1b4b43;
+    --teal-light:#2e6e63;
+    --brown:#6b4226;
+    --rule:#d8cdb0;
+    --correct:#1b4b43;
+    --wrong:#a33b2b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    font-family:Georgia, 'Times New Roman', serif;
+    color:var(--ink);
+  }
+  .frame{
+    border:14px solid var(--natgeo-yellow);
+    min-height:100vh;
+    background:var(--parchment);
+  }
+  header{
+    padding:36px 6vw 24px;
+    border-bottom:3px solid var(--ink);
+    background:var(--ink);
+    color:var(--parchment);
+  }
+  .eyebrow{
+    font-family:'Courier New', monospace;
+    letter-spacing:.25em;
+    font-size:.75rem;
+    color:var(--natgeo-yellow);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h1{
+    font-size:clamp(1.6rem,4vw,2.6rem);
+    margin:0 0 8px;
+    line-height:1.15;
+  }
+  .subtitle{
+    font-family:Verdana, sans-serif;
+    font-size:.95rem;
+    color:#cfc9b8;
+    margin:0;
+  }
+  nav.tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px;
+    background:var(--ink);
+    padding:0 6vw;
+  }
+  nav.tabs button{
+    font-family:Verdana, sans-serif;
+    font-size:.85rem;
+    letter-spacing:.03em;
+    border:none;
+    padding:14px 18px;
+    background:#2a2a2a;
+    color:#cfc9b8;
+    cursor:pointer;
+    border-top:3px solid transparent;
+  }
+  nav.tabs button.active{
+    background:var(--parchment);
+    color:var(--ink);
+    border-top:3px solid var(--natgeo-yellow);
+    font-weight:bold;
+  }
+  main{
+    padding:36px 6vw 80px;
+    max-width:820px;
+    margin:0 auto;
+  }
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+  figure{margin:0 0 24px;}
+  figure img{
+    width:100%;
+    display:block;
+    border:1px solid var(--rule);
+  }
+  figcaption{
+    font-family:Verdana, sans-serif;
+    font-size:.75rem;
+    color:#7a7259;
+    margin-top:6px;
+  }
+  .video-wrap{
+    position:relative;
+    padding-top:56.25%;
+    margin:0 0 28px;
+    border:1px solid var(--rule);
+    background:#000;
+  }
+  .video-wrap iframe{
+    position:absolute;top:0;left:0;width:100%;height:100%;border:0;
+  }
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:20px;
+    padding:12px 16px;
+    background:var(--parchment-dark);
+    border-left:4px solid var(--teal);
+    font-family:Verdana, sans-serif;
+    font-size:.85rem;
+  }
+  button.audio-btn, button.action-btn{
+    font-family:Verdana, sans-serif;
+    cursor:pointer;
+    border:none;
+    border-radius:3px;
+  }
+  button.action-btn{
+    background:var(--teal);
+    color:#fff;
+    padding:10px 18px;
+    font-size:.85rem;
+  }
+  button.action-btn:hover{background:var(--teal-light);}
+  button.action-btn:disabled{background:#999;cursor:default;}
+  .article p{
+    font-size:1.05rem;
+    line-height:1.8;
+    margin:0 0 1.5em;
+  }
+  .sent{
+    cursor:pointer;
+    padding:2px 2px;
+    border-radius:2px;
+    transition:background .15s;
+  }
+  .sent:hover{background:rgba(255,204,0,.35);}
+  .sent.speaking{
+    background:var(--natgeo-yellow);
+    color:var(--ink);
+    font-weight:600;
+  }
+  .sent-ctrl{
+    display:inline-block;
+    font-size:.75rem;
+    margin-left:4px;
+    opacity:.55;
+    user-select:none;
+  }
+  .sent:hover .sent-ctrl{opacity:1;}
+  h2.section-title{
+    font-size:1.3rem;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;
+    margin:0 0 20px;
+    font-family:'Courier New', monospace;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  .vocab-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:14px;
+    margin-bottom:30px;
+  }
+  .vocab-card{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-left:4px solid var(--natgeo-yellow);
+    padding:14px 16px;
+  }
+  .vocab-card .w{
+    font-size:1.1rem;
+    font-weight:bold;
+    color:var(--teal);
+  }
+  .vocab-card .pos{
+    font-family:'Courier New', monospace;
+    font-size:.75rem;
+    color:#777;
+    margin-left:6px;
+  }
+  .vocab-card .def{
+    font-family:Verdana, sans-serif;
+    font-size:.82rem;
+    margin:6px 0;
+    line-height:1.45;
+  }
+  .vocab-card .ex{
+    font-size:.82rem;
+    color:#555;
+    font-style:italic;
+  }
+  .vocab-card button.spk{
+    float:right;
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:1rem;
+    padding:0;
+  }
+  .wordbank{
+    background:var(--parchment-dark);
+    border:1px dashed var(--rule);
+    padding:12px 16px;
+    font-family:Verdana, sans-serif;
+    font-size:.82rem;
+    line-height:1.8;
+    margin-bottom:20px;
+  }
+  .wordbank strong{font-family:Georgia, serif;font-size:.9rem;}
+  #cloze-text{
+    line-height:2.2;
+    font-size:1.05rem;
+    margin-bottom:24px;
+  }
+  #cloze-text input{
+    font-family:Verdana, sans-serif;
+    font-size:.95rem;
+    padding:2px 6px;
+    border:1px solid #999;
+    border-radius:2px;
+    background:#fff;
+    width:140px;
+    margin:0 3px;
+  }
+  #cloze-text input.correct{
+    background:#d4edda;
+    border-color:var(--correct);
+    color:var(--correct);
+    font-weight:bold;
+  }
+  #cloze-text input.wrong{
+    background:#f8d7da;
+    border-color:var(--wrong);
+    color:var(--wrong);
+  }
+  .cloze-feedback{
+    font-family:Verdana, sans-serif;
+    font-size:.9rem;
+    margin-top:12px;
+    font-weight:bold;
+  }
+  .qcard{
+    background:#fff;
+    border:1px solid var(--rule);
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .qcard p.q{
+    margin:0 0 12px;
+    font-weight:bold;
+    font-size:1rem;
+  }
+  .qcard label{
+    display:block;
+    font-family:Verdana, sans-serif;
+    font-size:.88rem;
+    margin-bottom:8px;
+    cursor:pointer;
+    padding:6px 8px;
+    border-radius:3px;
+  }
+  .qcard label:hover{background:var(--parchment);}
+  .qcard label.correct{
+    background:#d4edda;
+    color:var(--correct);
+    font-weight:bold;
+  }
+  .qcard label.wrong{
+    background:#f8d7da;
+    color:var(--wrong);
+  }
+  #score-box{
+    margin-top:20px;
+    padding:14px 18px;
+    background:var(--parchment-dark);
+    border-left:4px solid var(--teal);
+    font-family:Verdana, sans-serif;
+    font-size:.95rem;
+    font-weight:bold;
+    display:none;
+  }
+  footer{
+    text-align:center;
+    font-family:Verdana, sans-serif;
+    font-size:.75rem;
+    color:#7a7259;
+    padding:20px 6vw 40px;
+  }
+  .home-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:Verdana, sans-serif; font-size:.78rem; font-weight:bold;
+    color:var(--natgeo-yellow); text-decoration:none;
+    border:1.5px solid var(--natgeo-yellow); border-radius:20px;
+    padding:6px 14px; margin-bottom:16px;
+    transition:background .15s, color .15s;
+  }
+  .home-link:hover{ background:var(--natgeo-yellow); color:var(--ink); }
+  .level-switch{
+    font-family:Verdana, sans-serif;
+    font-size:.85rem;
+    font-weight:bold;
+    color:var(--teal);
+    text-decoration:none;
+    display:inline-block;
+    padding:6px 12px;
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:3px;
+  }
+  .level-switch:hover{
+    background:var(--teal);
+    color:#fff;
+  }
+  </style>
+</head>
+<body>
+<div class="frame">
+  <header>
+    <a class="home-link" href="https://jenlin2002.github.io/nat-geo-reading/">🏠 回總目錄</a><br>
+    <p class="eyebrow">Nat-Geo Reading Series &middot; 人工智慧 &middot; 簡化版 A2–B1</p>
+    <h1>How Do Machines Learn?</h1>
+    <p class="subtitle">Artificial intelligence is everywhere — but how does it actually work?</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="reading">📖 Reading</button>
+    <button class="tab-btn" data-tab="vocab">🔤 Vocabulary</button>
+    <button class="tab-btn" data-tab="cloze">✏️ Cloze Test</button>
+    <button class="tab-btn" data-tab="listening">🎧 Listening</button>
+    <button class="tab-btn" data-tab="comprehension">🧠 Comprehension</button>
+  </nav>
+
+  <div style="padding:10px 6vw 0;text-align:right;">
+    <a class="level-switch" href="week16-how-ai-learns.html">切換至進階版 US 6–8 →</a>
+  </div>
+
+  <main>
+    <!-- ================= READING ================= -->
+    <section class="panel active" id="reading">
+
+
+      <div class="toolbar">
+        <button class="action-btn" id="play-full">▶ Play Article Audio</button>
+        <button class="action-btn" id="stop-full" style="background:var(--brown);">■ Stop</button>
+        <span style="color:#777;font-size:.8rem;margin-left:auto;">Click any sentence to listen &middot; 點擊任一句子單獨發音</span>
+      </div>
+
+      <div class="article" id="article-body"></div>
+    </section>
+
+    <!-- ================= VOCAB ================= -->
+    <section class="panel" id="vocab">
+      <h2 class="section-title">Key Vocabulary</h2>
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+
+    <!-- ================= CLOZE ================= -->
+    <section class="panel" id="cloze">
+      <h2 class="section-title">Cloze Test</h2>
+      <p style="font-family:Verdana, sans-serif;font-size:.85rem;">Fill in each blank with the correct word from the word bank. Then click "Check Answers."</p>
+      <div class="wordbank">
+        <strong>Word bank:</strong> chatbot &middot; bias &middot; program &middot; data &middot; suggest &middot; Artificial &middot; improves &middot; responsibly &middot; training &middot; confidence
+      </div>
+      <div id="cloze-text"><input data-a="0"> intelligence is a computer <input data-a="1"> that learns from examples. It studies large amounts of <input data-a="2">, like photos and sentences. During <input data-a="3">, it makes guesses and slowly <input data-a="4">.<br><br>Your video app uses AI to <input data-a="5"> what to watch, and a <input data-a="6"> uses AI to answer questions. But AI can be wrong, even when it speaks with <input data-a="7">. It can also learn <input data-a="8"> from unfair data, so we must use it <input data-a="9">.</div>
+      <button class="action-btn" id="check-cloze">Check Answers</button>
+      <div class="cloze-feedback" id="cloze-result"></div>
+    </section>
+
+    <!-- ================= LISTENING ================= -->
+    <section class="panel" id="listening">
+      <h2 class="section-title">Listening Comprehension</h2>
+      <div class="toolbar">
+        <button class="action-btn" id="play-listen">▶ Play Article Audio</button>
+        <button class="action-btn" id="stop-listen" style="background:var(--brown);">■ Stop</button>
+        <span style="color:#777;font-size:.8rem;margin-left:auto;">Listen carefully, then answer the questions below.</span>
+      </div>
+      <div id="listening-qs"></div>
+      <button class="action-btn" id="check-listening">Check Listening Answers</button>
+      <div class="cloze-feedback" id="listening-result"></div>
+    </section>
+
+    <!-- ================= COMPREHENSION ================= -->
+    <section class="panel" id="comprehension">
+      <h2 class="section-title">Reading Comprehension</h2>
+      <div id="comp-qs"></div>
+      <button class="action-btn" id="check-comp">Check Comprehension Answers</button>
+      <div id="score-box"></div>
+    </section>
+  </main>
+
+  <footer>
+    National Geographic–style Reading Series &middot; 自製英文閱讀教材 &middot; Week 16
+  </footer>
+</div>
+
+<script>
+/* ---------- article sentences ---------- */
+const sentences = ["Artificial intelligence, or AI, is a computer program that can learn from examples.", "You use AI every day when your phone unlocks with your face or a video app suggests what to watch next.", "To learn, an AI looks at huge amounts of data, such as millions of photos of cats and dogs.", "Each time it makes a guess, it checks whether the answer is right and slowly improves.", "This process is called training, and it can take weeks on powerful computers.", "Chatbots learn language in a similar way by reading billions of sentences from books and websites.", "However, AI does not truly understand the world, so it can make strange mistakes with great confidence.", "If the training data is unfair, the AI can also learn bias and treat some people unfairly.", "That is why humans must check AI's work and use it responsibly."];
+
+const articleDiv = document.getElementById('article-body');
+let currentP = document.createElement('p');
+
+sentences.forEach((s, i) => {
+  const span = document.createElement('span');
+  span.className = 'sent';
+  span.id = 'sent' + i;
+  span.dataset.i = i;
+  span.textContent = s;
+
+  const ctrl = document.createElement('span');
+  ctrl.className = 'sent-ctrl';
+  ctrl.textContent = ' 🔊';
+  span.appendChild(ctrl);
+
+  currentP.appendChild(span);
+  currentP.appendChild(document.createTextNode(' '));
+
+  // create a new paragraph every ~4-5 sentences
+  if ((i + 1) % 4 === 0 && i !== sentences.length - 1) {
+    articleDiv.appendChild(currentP);
+    currentP = document.createElement('p');
+  }
+});
+articleDiv.appendChild(currentP);
+
+/* ---------- TTS ---------- */
+let englishVoice = null;
+let voicesReady = false;
+
+function loadVoices(){
+  const voices = window.speechSynthesis.getVoices();
+  if(voices && voices.length){
+    englishVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0];
+    voicesReady = true;
+  }
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function clearHighlight(){
+  document.querySelectorAll('.sent').forEach(s => s.classList.remove('speaking'));
+}
+
+function makeUtterance(text, rate){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate || 0.92;
+  if(englishVoice) u.voice = englishVoice;
+  return u;
+}
+
+let userStopped = false;
+
+function speakSentence(i){
+  if(!('speechSynthesis' in window)) return;
+  userStopped = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearHighlight();
+  const u = makeUtterance(sentences[i]);
+  const el = document.getElementById('sent' + i);
+  u.onstart = () => { el && el.classList.add('speaking'); };
+  u.onend = () => { el && el.classList.remove('speaking'); };
+  u.onerror = () => { el && el.classList.remove('speaking'); };
+  window.speechSynthesis.speak(u);
+}
+
+function speakAll(onDone){
+  if(!('speechSynthesis' in window)) return;
+  userStopped = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearHighlight();
+  let i = 0;
+  function next(){
+    if(userStopped) return;
+    if(i >= sentences.length){
+      clearHighlight();
+      if(onDone) onDone();
+      return;
+    }
+    const u = makeUtterance(sentences[i]);
+    const el = document.getElementById('sent' + i);
+    clearHighlight();
+    u.onstart = () => {
+      el && el.classList.add('speaking');
+      el && el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    u.onend = () => { if(userStopped) return; i++; next(); };
+    u.onerror = () => { if(userStopped) return; i++; next(); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+function speakWord(word){
+  if(!('speechSynthesis' in window)) return;
+  userStopped = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  const u = makeUtterance(word, 0.85);
+  window.speechSynthesis.speak(u);
+}
+
+function stopSpeaking(){
+  userStopped = true;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearHighlight();
+}
+
+document.addEventListener('click', e => {
+  const sentEl = e.target.closest('.sent');
+  if(sentEl && sentEl.dataset.i !== undefined){
+    speakSentence(parseInt(sentEl.dataset.i));
+  }
+  if(e.target.matches('.spk') && e.target.dataset.word){
+    speakWord(e.target.dataset.word);
+  }
+});
+
+document.getElementById('play-full').onclick = () => speakAll();
+document.getElementById('stop-full').onclick = stopSpeaking;
+document.getElementById('play-listen').onclick = () => speakAll();
+document.getElementById('stop-listen').onclick = stopSpeaking;
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    clearHighlight();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  };
+});
+
+/* ---------- vocabulary ---------- */
+const vocab = [
+  {
+    "w": "artificial",
+    "zh": "人工的",
+    "pos": "adj.",
+    "def": "made by people, not by nature",
+    "ex": "Artificial flowers never need water."
+  },
+  {
+    "w": "program",
+    "zh": "程式",
+    "pos": "n.",
+    "def": "a set of instructions that tells a computer what to do",
+    "ex": "She wrote a program that plays chess."
+  },
+  {
+    "w": "data",
+    "zh": "資料、數據",
+    "pos": "n.",
+    "def": "facts or information, often stored on a computer",
+    "ex": "The app collects data about the weather."
+  },
+  {
+    "w": "suggest",
+    "zh": "建議、推薦",
+    "pos": "v.",
+    "def": "to give an idea about what someone could do",
+    "ex": "The app suggests songs I might like."
+  },
+  {
+    "w": "improve",
+    "zh": "改善、進步",
+    "pos": "v.",
+    "def": "to become better",
+    "ex": "Your English will improve if you read every day."
+  },
+  {
+    "w": "training",
+    "zh": "訓練",
+    "pos": "n.",
+    "def": "the process of teaching a person or machine a skill",
+    "ex": "Training a dog takes patience."
+  },
+  {
+    "w": "chatbot",
+    "zh": "聊天機器人",
+    "pos": "n.",
+    "def": "a computer program that can talk with people in writing",
+    "ex": "I asked the chatbot about the weather."
+  },
+  {
+    "w": "confidence",
+    "zh": "自信、把握",
+    "pos": "n.",
+    "def": "the feeling that you are sure about something",
+    "ex": "He answered the question with confidence."
+  },
+  {
+    "w": "bias",
+    "zh": "偏見、偏差",
+    "pos": "n.",
+    "def": "an unfair preference for or against someone or something",
+    "ex": "A good judge must not show bias."
+  },
+  {
+    "w": "responsibly",
+    "zh": "負責任地",
+    "pos": "adv.",
+    "def": "in a careful way that thinks about results for others",
+    "ex": "Please use social media responsibly."
+  }
+];
+const vg = document.getElementById('vocab-grid');
+vocab.forEach(v => {
+  const c = document.createElement('div');
+  c.className = 'vocab-card';
+  c.innerHTML = `<span class="w">${v.w}</span><span class="pos">${v.pos}</span>
+    <button class="spk" data-word="${v.w}" title="Listen" style="opacity:.85;">🔊</button>
+    <div class="zh" style="font-family:'Microsoft JhengHei', sans-serif; color:var(--brown); font-size:.85rem; margin:4px 0;">${v.zh}</div>
+    <div class="def">${v.def}</div>
+    <div class="ex">"${v.ex}"</div>`;
+  vg.appendChild(c);
+});
+
+/* ---------- cloze ---------- */
+const clozeAnswers = ["Artificial", "program", "data", "training", "improves", "suggest", "chatbot", "confidence", "bias", "responsibly"];
+
+document.getElementById('check-cloze').onclick = () => {
+  const inputs = document.querySelectorAll('#cloze-text input');
+  let correct = 0;
+  inputs.forEach(inp => {
+    const ans = clozeAnswers[parseInt(inp.dataset.a)];
+    const val = inp.value.trim();
+    if(val.toLowerCase() === ans.toLowerCase()){
+      inp.classList.add('correct');
+      inp.classList.remove('wrong');
+      correct++;
+    } else {
+      inp.classList.add('wrong');
+      inp.classList.remove('correct');
+    }
+  });
+  document.getElementById('cloze-result').textContent = `得分: ${correct} / ${inputs.length} 正確`;
+  sendResult('克漏字 Cloze', correct, inputs.length);
+};
+
+/* ---------- helper for MCQs ---------- */
+function buildMC(container, list, namePrefix){
+  list.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    let optsHTML = item.opts.map((o, j) =>
+      `<label><input type="radio" name="${namePrefix}${i}" value="${j}"> ${o}</label>`
+    ).join('');
+    card.innerHTML = `<p class="q">${i+1}. ${item.q}</p>${optsHTML}`;
+    container.appendChild(card);
+  });
+}
+
+/* ---------- listening ---------- */
+const listeningQs = [
+  {
+    "q": "What does AI need in order to learn?",
+    "opts": [
+      "A human teacher in the room",
+      "A special kind of electricity",
+      "A lot of sleep",
+      "Huge amounts of data"
+    ],
+    "correct": 3
+  },
+  {
+    "q": "What is an example of AI in daily life mentioned in the article?",
+    "opts": [
+      "A bicycle with a bell",
+      "A paper map",
+      "A wooden chair",
+      "A phone that unlocks with your face"
+    ],
+    "correct": 3
+  },
+  {
+    "q": "How do chatbots learn language?",
+    "opts": [
+      "By watching cartoons only",
+      "By reading billions of sentences",
+      "By going to school",
+      "By talking to animals"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "What can happen if the training data is unfair?",
+    "opts": [
+      "The computer will explode.",
+      "The AI can learn bias.",
+      "The AI will stop working forever.",
+      "The AI will become a human."
+    ],
+    "correct": 1
+  }
+];
+buildMC(document.getElementById('listening-qs'), listeningQs, 'listen');
+
+document.getElementById('check-listening').onclick = () => {
+  let listenCorrect = 0;
+  listeningQs.forEach((item, i) => {
+    document.getElementsByName('listen' + i).forEach(radio => {
+      const label = radio.parentElement;
+      label.classList.remove('correct', 'wrong');
+      if(parseInt(radio.value) === item.correct && radio.checked){
+        label.classList.add('correct');
+        listenCorrect++;
+      } else if(radio.checked){
+        label.classList.add('wrong');
+      } else if(parseInt(radio.value) === item.correct){
+        label.classList.add('correct');
+      }
+    });
+  });
+  document.getElementById('listening-result').textContent = `得分: ${listenCorrect} / ${listeningQs.length} 正確`;
+  sendResult('聽力 Listening', listenCorrect, listeningQs.length);
+};
+
+/* ---------- comprehension ---------- */
+const compQs = [
+  {
+    "q": "What is the main idea of the article?",
+    "opts": [
+      "AI is always right.",
+      "Chatbots can only talk about the weather.",
+      "AI learns from data, but people must check its work.",
+      "Computers are too slow to learn."
+    ],
+    "correct": 2
+  },
+  {
+    "q": "What is \"training\" in this article?",
+    "opts": [
+      "A trip by train",
+      "A computer game",
+      "The process in which AI learns by guessing and checking",
+      "Exercise for athletes"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "Why can AI make strange mistakes?",
+    "opts": [
+      "It is too tired.",
+      "It does not truly understand the world.",
+      "It does not have electricity.",
+      "It reads too few books."
+    ],
+    "correct": 1
+  },
+  {
+    "q": "Which word best describes the writer's attitude toward AI?",
+    "opts": [
+      "Balanced",
+      "Angry",
+      "Uninterested",
+      "Frightened"
+    ],
+    "correct": 0
+  }
+];
+buildMC(document.getElementById('comp-qs'), compQs, 'comp');
+
+document.getElementById('check-comp').onclick = () => {
+  let correctCount = 0;
+  compQs.forEach((item, i) => {
+    document.getElementsByName('comp' + i).forEach(radio => {
+      const label = radio.parentElement;
+      label.classList.remove('correct', 'wrong');
+      if(parseInt(radio.value) === item.correct){
+        label.classList.add('correct');
+        if(radio.checked) correctCount++;
+      } else if(radio.checked){
+        label.classList.add('wrong');
+      }
+    });
+  });
+  const box = document.getElementById('score-box');
+  box.style.display = 'block';
+  box.textContent = `閱讀理解得分: ${correctCount} / ${compQs.length}`;
+  sendResult('閱讀理解 Comprehension', correctCount, compQs.length);
+};
+
+/* ---------- Google Sheets sync ---------- */
+function sendResult(quizType, score, total){
+  const name = localStorage.getItem('ngr_studentName') || '';
+  const url = localStorage.getItem('ngr_syncUrl') || '';
+  if(!url) return;
+  fetch(url, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({
+      name: name,
+      unit: document.title,
+      quizType: quizType,
+      score: score,
+      total: total,
+      timestamp: new Date().toISOString()
+    })
+  }).catch(() => {});
+}
+</script>
+<script src="points.js"></script>
+<script src="points-glue.js?v=20261118a"></script>
+</body>
+</html>
