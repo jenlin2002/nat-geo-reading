@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 20 (Advanced) · Lunar New Year</title>
+  <style>
+  :root{
+    --ink:#1a1a1a;
+    --parchment:#faf6ec;
+    --parchment-dark:#f0e9d8;
+    --natgeo-yellow:#ffcc00;
+    --teal:#1b4b43;
+    --teal-light:#2e6e63;
+    --brown:#6b4226;
+    --rule:#d8cdb0;
+    --correct:#1b4b43;
+    --wrong:#a33b2b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    font-family:Georgia, 'Times New Roman', serif;
+    color:var(--ink);
+  }
+  .frame{
+    border:14px solid var(--natgeo-yellow);
+    min-height:100vh;
+    background:var(--parchment);
+  }
+  header{
+    padding:36px 6vw 24px;
+    border-bottom:3px solid var(--ink);
+    background:var(--ink);
+    color:var(--parchment);
+  }
+  .eyebrow{
+    font-family:'Courier New', monospace;
+    letter-spacing:.25em;
+    font-size:.75rem;
+    color:var(--natgeo-yellow);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h1{
+    font-size:clamp(1.6rem,4vw,2.6rem);
+    margin:0 0 8px;
+    line-height:1.15;
+  }
+  .subtitle{
+    font-family:Verdana, sans-serif;
+    font-size:.95rem;
+    color:#cfc9b8;
+    margin:0;
+  }
+  nav.tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px;
+    background:var(--ink);
+    padding:0 6vw;
+  }
+  nav.tabs button{
+    font-family:Verdana, sans-serif;
+    font-size:.85rem;
+    letter-spacing:.03em;
+    border:none;
+    padding:14px 18px;
+    background:#2a2a2a;
+    color:#cfc9b8;
+    cursor:pointer;
+    border-top:3px solid transparent;
+  }
+  nav.tabs button.active{
+    background:var(--parchment);
+    color:var(--ink);
+    border-top:3px solid var(--natgeo-yellow);
+    font-weight:bold;
+  }
+  main{
+    padding:36px 6vw 80px;
+    max-width:820px;
+    margin:0 auto;
+  }
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+  figure{margin:0 0 24px;}
+  figure img{
+    width:100%;
+    display:block;
+    border:1px solid var(--rule);
+  }
+  figcaption{
+    font-family:Verdana, sans-serif;
+    font-size:.75rem;
+    color:#7a7259;
+    margin-top:6px;
+  }
+  .video-wrap{
+    position:relative;
+    padding-top:56.25%;
+    margin:0 0 28px;
+    border:1px solid var(--rule);
+    background:#000;
+  }
+  .video-wrap iframe{
+    position:absolute;top:0;left:0;width:100%;height:100%;border:0;
+  }
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:20px;
+    padding:12px 16px;
+    background:var(--parchment-dark);
+    border-left:4px solid var(--teal);
+    font-family:Verdana, sans-serif;
+    font-size:.85rem;
+  }
+  button.audio-btn, button.action-btn{
+    font-family:Verdana, sans-serif;
+    cursor:pointer;
+    border:none;
+    border-radius:3px;
+  }
+  button.action-btn{
+    background:var(--teal);
+    color:#fff;
+    padding:10px 18px;
+    font-size:.85rem;
+  }
+  button.action-btn:hover{background:var(--teal-light);}
+  button.action-btn:disabled{background:#999;cursor:default;}
+  .article p{
+    font-size:1.05rem;
+    line-height:1.8;
+    margin:0 0 1.5em;
+  }
+  .sent{
+    cursor:pointer;
+    padding:2px 2px;
+    border-radius:2px;
+    transition:background .15s;
+  }
+  .sent:hover{background:rgba(255,204,0,.35);}
+  .sent.speaking{
+    background:var(--natgeo-yellow);
+    color:var(--ink);
+    font-weight:600;
+  }
+  .sent-ctrl{
+    display:inline-block;
+    font-size:.75rem;
+    margin-left:4px;
+    opacity:.55;
+    user-select:none;
+  }
+  .sent:hover .sent-ctrl{opacity:1;}
+  h2.section-title{
+    font-size:1.3rem;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;
+    margin:0 0 20px;
+    font-family:'Courier New', monospace;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  .vocab-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+    gap:14px;
+    margin-bottom:30px;
+  }
+  .vocab-card{
+    background:#fff;
+    border:1px solid var(--rule);
+    border-left:4px solid var(--natgeo-yellow);
+    padding:14px 16px;
+  }
+  .vocab-card .w{
+    font-size:1.1rem;
+    font-weight:bold;
+    color:var(--teal);
+  }
+  .vocab-card .pos{
+    font-family:'Courier New', monospace;
+    font-size:.75rem;
+    color:#777;
+    margin-left:6px;
+  }
+  .vocab-card .def{
+    font-family:Verdana, sans-serif;
+    font-size:.82rem;
+    margin:6px 0;
+    line-height:1.45;
+  }
+  .vocab-card .ex{
+    font-size:.82rem;
+    color:#555;
+    font-style:italic;
+  }
+  .vocab-card button.spk{
+    float:right;
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:1rem;
+    padding:0;
+  }
+  .wordbank{
+    background:var(--parchment-dark);
+    border:1px dashed var(--rule);
+    padding:12px 16px;
+    font-family:Verdana, sans-serif;
+    font-size:.82rem;
+    line-height:1.8;
+    margin-bottom:20px;
+  }
+  .wordbank strong{font-family:Georgia, serif;font-size:.9rem;}
+  #cloze-text{
+    line-height:2.2;
+    font-size:1.05rem;
+    margin-bottom:24px;
+  }
+  #cloze-text input{
+    font-family:Verdana, sans-serif;
+    font-size:.95rem;
+    padding:2px 6px;
+    border:1px solid #999;
+    border-radius:2px;
+    background:#fff;
+    width:140px;
+    margin:0 3px;
+  }
+  #cloze-text input.correct{
+    background:#d4edda;
+    border-color:var(--correct);
+    color:var(--correct);
+    font-weight:bold;
+  }
+  #cloze-text input.wrong{
+    background:#f8d7da;
+    border-color:var(--wrong);
+    color:var(--wrong);
+  }
+  .cloze-feedback{
+    font-family:Verdana, sans-serif;
+    font-size:.9rem;
+    margin-top:12px;
+    font-weight:bold;
+  }
+  .qcard{
+    background:#fff;
+    border:1px solid var(--rule);
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .qcard p.q{
+    margin:0 0 12px;
+    font-weight:bold;
+    font-size:1rem;
+  }
+  .qcard label{
+    display:block;
+    font-family:Verdana, sans-serif;
+    font-size:.88rem;
+    margin-bottom:8px;
+    cursor:pointer;
+    padding:6px 8px;
+    border-radius:3px;
+  }
+  .qcard label:hover{background:var(--parchment);}
+  .qcard label.correct{
+    background:#d4edda;
+    color:var(--correct);
+    font-weight:bold;
+  }
+  .qcard label.wrong{
+    background:#f8d7da;
+    color:var(--wrong);
+  }
+  #score-box{
+    margin-top:20px;
+    padding:14px 18px;
+    background:var(--parchment-dark);
+    border-left:4px solid var(--teal);
+    font-family:Verdana, sans-serif;
+    font-size:.95rem;
+    font-weight:bold;
+    display:none;
+  }
+  footer{
+    text-align:center;
+    font-family:Verdana, sans-serif;
+    font-size:.75rem;
+    color:#7a7259;
+    padding:20px 6vw 40px;
+  }
+  .home-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:Verdana, sans-serif; font-size:.78rem; font-weight:bold;
+    color:var(--natgeo-yellow); text-decoration:none;
+    border:1.5px solid var(--natgeo-yellow); border-radius:20px;
+    padding:6px 14px; margin-bottom:16px;
+    transition:background .15s, color .15s;
+  }
+  .home-link:hover{ background:var(--natgeo-yellow); color:var(--ink); }
+  .level-switch{
+    font-family:Verdana, sans-serif;
+    font-size:.85rem;
+    font-weight:bold;
+    color:var(--teal);
+    text-decoration:none;
+    display:inline-block;
+    padding:6px 12px;
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius:3px;
+  }
+  .level-switch:hover{
+    background:var(--teal);
+    color:#fff;
+  }
+  </style>
+</head>
+<body>
+<div class="frame">
+  <header>
+    <a class="home-link" href="https://jenlin2002.github.io/nat-geo-reading/">🏠 回總目錄</a><br>
+    <p class="eyebrow">Nat-Geo Reading Series &middot; 節慶文化 &middot; 進階版 US 6–8</p>
+    <h1>One Festival, Many Faces: Lunar New Year in Asia</h1>
+    <p class="subtitle">Shared roots, local traditions, and the symbolism behind the celebrations</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="reading">📖 Reading</button>
+    <button class="tab-btn" data-tab="vocab">🔤 Vocabulary</button>
+    <button class="tab-btn" data-tab="cloze">✏️ Cloze Test</button>
+    <button class="tab-btn" data-tab="listening">🎧 Listening</button>
+    <button class="tab-btn" data-tab="comprehension">🧠 Comprehension</button>
+  </nav>
+
+  <div style="padding:10px 6vw 0;text-align:right;">
+    <a class="level-switch" href="week20-lunar-new-year-easy.html">切換至簡化版 A2–B1 →</a>
+  </div>
+
+  <main>
+    <!-- ================= READING ================= -->
+    <section class="panel active" id="reading">
+
+
+      <div class="toolbar">
+        <button class="action-btn" id="play-full">▶ Play Article Audio</button>
+        <button class="action-btn" id="stop-full" style="background:var(--brown);">■ Stop</button>
+        <span style="color:#777;font-size:.8rem;margin-left:auto;">Click any sentence to listen &middot; 點擊任一句子單獨發音</span>
+      </div>
+
+      <div class="article" id="article-body"></div>
+    </section>
+
+    <!-- ================= VOCAB ================= -->
+    <section class="panel" id="vocab">
+      <h2 class="section-title">Key Vocabulary</h2>
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+
+    <!-- ================= CLOZE ================= -->
+    <section class="panel" id="cloze">
+      <h2 class="section-title">Cloze Test</h2>
+      <p style="font-family:Verdana, sans-serif;font-size:.85rem;">Fill in each blank with the correct word from the word bank. Then click "Check Answers."</p>
+      <div class="wordbank">
+        <strong>Word bank:</strong> solstice &middot; abundance &middot; dominate &middot; symbolically &middot; prosperous &middot; migration &middot; variation &middot; vivid &middot; renewal &middot; ancestral
+      </div>
+      <div id="cloze-text">Lunar New Year arrives after the second new moon following the winter <input data-a="0">. It causes a huge <input data-a="1"> as people travel home. In Taiwan, families clean their homes, <input data-a="2"> sweeping away bad luck, and eat fish for <input data-a="3"> and radish cake for a <input data-a="4"> year.<br><br>Red decorations <input data-a="5"> the streets. Koreans hold <input data-a="6"> rites, and Vietnamese families display blossoms for <input data-a="7">. Despite each local <input data-a="8">, the holiday is a <input data-a="9"> example of shared values.</div>
+      <button class="action-btn" id="check-cloze">Check Answers</button>
+      <div class="cloze-feedback" id="cloze-result"></div>
+    </section>
+
+    <!-- ================= LISTENING ================= -->
+    <section class="panel" id="listening">
+      <h2 class="section-title">Listening Comprehension</h2>
+      <div class="toolbar">
+        <button class="action-btn" id="play-listen">▶ Play Article Audio</button>
+        <button class="action-btn" id="stop-listen" style="background:var(--brown);">■ Stop</button>
+        <span style="color:#777;font-size:.8rem;margin-left:auto;">Listen carefully, then answer the questions below.</span>
+      </div>
+      <div id="listening-qs"></div>
+      <button class="action-btn" id="check-listening">Check Listening Answers</button>
+      <div class="cloze-feedback" id="listening-result"></div>
+    </section>
+
+    <!-- ================= COMPREHENSION ================= -->
+    <section class="panel" id="comprehension">
+      <h2 class="section-title">Reading Comprehension</h2>
+      <div id="comp-qs"></div>
+      <button class="action-btn" id="check-comp">Check Comprehension Answers</button>
+      <div id="score-box"></div>
+    </section>
+  </main>
+
+  <footer>
+    National Geographic–style Reading Series &middot; 自製英文閱讀教材 &middot; Week 20
+  </footer>
+</div>
+
+<script>
+/* ---------- article sentences ---------- */
+const sentences = ["Each year, as the second new moon after the winter solstice approaches, hundreds of millions of people across East and Southeast Asia prepare for Lunar New Year.", "The festival triggers one of the largest annual human migrations on Earth, as workers and students crowd onto trains, buses, and planes to return to their hometowns.", "In Taiwan, households thoroughly clean their homes beforehand, symbolically sweeping away the bad luck of the old year.", "Many dishes carry meanings based on wordplay: fish represents abundance, while radish cake, whose name sounds like good fortune in Taiwanese, promises a prosperous year.", "Red dominates the decorations, a tradition linked to the legend of Nian, a beast said to have been frightened away by bright colors and the crack of firecrackers.", "In Korea, families celebrating Seollal perform ancestral rites, eat tteokguk, a soup of sliced rice cakes, and children bow deeply to elders, who respond with words of advice and gifts of money.", "Vietnamese families mark Tết by wrapping bánh chưng, square cakes of sticky rice, pork, and mung beans, and by displaying peach or apricot blossoms that symbolize renewal.", "Despite these variations, the celebrations share core values: respect for ancestors, the importance of family, and the hope that a new beginning can bring better fortune.", "As Asian communities have spread around the globe, cities from San Francisco to Sydney now host parades, making the holiday a vivid example of culture crossing borders."];
+
+const articleDiv = document.getElementById('article-body');
+let currentP = document.createElement('p');
+
+sentences.forEach((s, i) => {
+  const span = document.createElement('span');
+  span.className = 'sent';
+  span.id = 'sent' + i;
+  span.dataset.i = i;
+  span.textContent = s;
+
+  const ctrl = document.createElement('span');
+  ctrl.className = 'sent-ctrl';
+  ctrl.textContent = ' 🔊';
+  span.appendChild(ctrl);
+
+  currentP.appendChild(span);
+  currentP.appendChild(document.createTextNode(' '));
+
+  // create a new paragraph every ~4-5 sentences
+  if ((i + 1) % 4 === 0 && i !== sentences.length - 1) {
+    articleDiv.appendChild(currentP);
+    currentP = document.createElement('p');
+  }
+});
+articleDiv.appendChild(currentP);
+
+/* ---------- TTS ---------- */
+let englishVoice = null;
+let voicesReady = false;
+
+function loadVoices(){
+  const voices = window.speechSynthesis.getVoices();
+  if(voices && voices.length){
+    englishVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang && v.lang.startsWith('en')) || voices[0];
+    voicesReady = true;
+  }
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function clearHighlight(){
+  document.querySelectorAll('.sent').forEach(s => s.classList.remove('speaking'));
+}
+
+function makeUtterance(text, rate){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate || 0.92;
+  if(englishVoice) u.voice = englishVoice;
+  return u;
+}
+
+let userStopped = false;
+
+function speakSentence(i){
+  if(!('speechSynthesis' in window)) return;
+  userStopped = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearHighlight();
+  const u = makeUtterance(sentences[i]);
+  const el = document.getElementById('sent' + i);
+  u.onstart = () => { el && el.classList.add('speaking'); };
+  u.onend = () => { el && el.classList.remove('speaking'); };
+  u.onerror = () => { el && el.classList.remove('speaking'); };
+  window.speechSynthesis.speak(u);
+}
+
+function speakAll(onDone){
+  if(!('speechSynthesis' in window)) return;
+  userStopped = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearHighlight();
+  let i = 0;
+  function next(){
+    if(userStopped) return;
+    if(i >= sentences.length){
+      clearHighlight();
+      if(onDone) onDone();
+      return;
+    }
+    const u = makeUtterance(sentences[i]);
+    const el = document.getElementById('sent' + i);
+    clearHighlight();
+    u.onstart = () => {
+      el && el.classList.add('speaking');
+      el && el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    u.onend = () => { if(userStopped) return; i++; next(); };
+    u.onerror = () => { if(userStopped) return; i++; next(); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+function speakWord(word){
+  if(!('speechSynthesis' in window)) return;
+  userStopped = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  const u = makeUtterance(word, 0.85);
+  window.speechSynthesis.speak(u);
+}
+
+function stopSpeaking(){
+  userStopped = true;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  clearHighlight();
+}
+
+document.addEventListener('click', e => {
+  const sentEl = e.target.closest('.sent');
+  if(sentEl && sentEl.dataset.i !== undefined){
+    speakSentence(parseInt(sentEl.dataset.i));
+  }
+  if(e.target.matches('.spk') && e.target.dataset.word){
+    speakWord(e.target.dataset.word);
+  }
+});
+
+document.getElementById('play-full').onclick = () => speakAll();
+document.getElementById('stop-full').onclick = stopSpeaking;
+document.getElementById('play-listen').onclick = () => speakAll();
+document.getElementById('stop-listen').onclick = stopSpeaking;
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    clearHighlight();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  };
+});
+
+/* ---------- vocabulary ---------- */
+const vocab = [
+  {
+    "w": "solstice",
+    "zh": "至（冬至／夏至）",
+    "pos": "n.",
+    "def": "the shortest or longest day of the year",
+    "ex": "The winter solstice is the shortest day of the year."
+  },
+  {
+    "w": "migration",
+    "zh": "遷移、移動",
+    "pos": "n.",
+    "def": "the movement of many people or animals from one place to another",
+    "ex": "Bird migration happens every autumn."
+  },
+  {
+    "w": "symbolically",
+    "zh": "象徵性地",
+    "pos": "adv.",
+    "def": "in a way that represents an idea",
+    "ex": "They symbolically planted a tree for peace."
+  },
+  {
+    "w": "abundance",
+    "zh": "豐富、充裕",
+    "pos": "n.",
+    "def": "a large amount; more than enough",
+    "ex": "The farm has an abundance of fruit."
+  },
+  {
+    "w": "prosperous",
+    "zh": "繁榮的、富裕的",
+    "pos": "adj.",
+    "def": "successful and having a lot of money",
+    "ex": "The town became prosperous after the new port opened."
+  },
+  {
+    "w": "dominate",
+    "zh": "占主要地位、支配",
+    "pos": "v.",
+    "def": "to be the most important or noticeable part",
+    "ex": "Green dominates the painting."
+  },
+  {
+    "w": "ancestral",
+    "zh": "祖先的",
+    "pos": "adj.",
+    "def": "related to family members who lived long ago",
+    "ex": "They visited their ancestral village."
+  },
+  {
+    "w": "renewal",
+    "zh": "更新、復興",
+    "pos": "n.",
+    "def": "the act of making something new or fresh again",
+    "ex": "Spring is a season of renewal."
+  },
+  {
+    "w": "variation",
+    "zh": "變化、差異",
+    "pos": "n.",
+    "def": "a small difference in the way something is done",
+    "ex": "There are many variations of this recipe."
+  },
+  {
+    "w": "vivid",
+    "zh": "鮮明的、生動的",
+    "pos": "adj.",
+    "def": "very bright or clear",
+    "ex": "She gave a vivid description of the trip."
+  }
+];
+const vg = document.getElementById('vocab-grid');
+vocab.forEach(v => {
+  const c = document.createElement('div');
+  c.className = 'vocab-card';
+  c.innerHTML = `<span class="w">${v.w}</span><span class="pos">${v.pos}</span>
+    <button class="spk" data-word="${v.w}" title="Listen" style="opacity:.85;">🔊</button>
+    <div class="zh" style="font-family:'Microsoft JhengHei', sans-serif; color:var(--brown); font-size:.85rem; margin:4px 0;">${v.zh}</div>
+    <div class="def">${v.def}</div>
+    <div class="ex">"${v.ex}"</div>`;
+  vg.appendChild(c);
+});
+
+/* ---------- cloze ---------- */
+const clozeAnswers = ["solstice", "migration", "symbolically", "abundance", "prosperous", "dominate", "ancestral", "renewal", "variation", "vivid"];
+
+document.getElementById('check-cloze').onclick = () => {
+  const inputs = document.querySelectorAll('#cloze-text input');
+  let correct = 0;
+  inputs.forEach(inp => {
+    const ans = clozeAnswers[parseInt(inp.dataset.a)];
+    const val = inp.value.trim();
+    if(val.toLowerCase() === ans.toLowerCase()){
+      inp.classList.add('correct');
+      inp.classList.remove('wrong');
+      correct++;
+    } else {
+      inp.classList.add('wrong');
+      inp.classList.remove('correct');
+    }
+  });
+  document.getElementById('cloze-result').textContent = `得分: ${correct} / ${inputs.length} 正確`;
+  sendResult('克漏字 Cloze', correct, inputs.length);
+};
+
+/* ---------- helper for MCQs ---------- */
+function buildMC(container, list, namePrefix){
+  list.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    let optsHTML = item.opts.map((o, j) =>
+      `<label><input type="radio" name="${namePrefix}${i}" value="${j}"> ${o}</label>`
+    ).join('');
+    card.innerHTML = `<p class="q">${i+1}. ${item.q}</p>${optsHTML}`;
+    container.appendChild(card);
+  });
+}
+
+/* ---------- listening ---------- */
+const listeningQs = [
+  {
+    "q": "When does Lunar New Year usually begin?",
+    "opts": [
+      "On January 1 every year",
+      "Around the second new moon after the winter solstice",
+      "After the autumn harvest",
+      "On the first day of summer"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "Why do households in Taiwan clean their homes before the new year?",
+    "opts": [
+      "Because the law requires it",
+      "To sweep away the bad luck of the old year",
+      "Because guests check for dust",
+      "To find lost money"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "What do Korean children do during Seollal?",
+    "opts": [
+      "Wrap square rice cakes",
+      "Bow deeply to elders, who give advice and money",
+      "Clean the streets",
+      "Light lanterns on the river"
+    ],
+    "correct": 1
+  },
+  {
+    "q": "What do peach or apricot blossoms symbolize in Vietnam?",
+    "opts": [
+      "Wealth only",
+      "Renewal",
+      "The end of the world",
+      "Danger"
+    ],
+    "correct": 1
+  }
+];
+buildMC(document.getElementById('listening-qs'), listeningQs, 'listen');
+
+document.getElementById('check-listening').onclick = () => {
+  let listenCorrect = 0;
+  listeningQs.forEach((item, i) => {
+    document.getElementsByName('listen' + i).forEach(radio => {
+      const label = radio.parentElement;
+      label.classList.remove('correct', 'wrong');
+      if(parseInt(radio.value) === item.correct && radio.checked){
+        label.classList.add('correct');
+        listenCorrect++;
+      } else if(radio.checked){
+        label.classList.add('wrong');
+      } else if(parseInt(radio.value) === item.correct){
+        label.classList.add('correct');
+      }
+    });
+  });
+  document.getElementById('listening-result').textContent = `得分: ${listenCorrect} / ${listeningQs.length} 正確`;
+  sendResult('聽力 Listening', listenCorrect, listeningQs.length);
+};
+
+/* ---------- comprehension ---------- */
+const compQs = [
+  {
+    "q": "What is the passage mainly about?",
+    "opts": [
+      "The legend of a monster",
+      "How to cook radish cake",
+      "How different Asian cultures celebrate Lunar New Year with shared values",
+      "Why trains are crowded in winter"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "Why is radish cake eaten in Taiwan?",
+    "opts": [
+      "Its name sounds like good fortune in Taiwanese.",
+      "It scares away Nian.",
+      "It is red.",
+      "It is the only food available in winter."
+    ],
+    "correct": 0
+  },
+  {
+    "q": "What does \"one of the largest annual human migrations\" refer to?",
+    "opts": [
+      "Workers changing jobs",
+      "People moving to new countries forever",
+      "Huge numbers of people traveling home for the holiday",
+      "Birds flying south"
+    ],
+    "correct": 2
+  },
+  {
+    "q": "What point does the last sentence make?",
+    "opts": [
+      "Parades are only held in Asia.",
+      "The holiday has spread around the world.",
+      "Culture cannot cross borders.",
+      "Sydney does not celebrate any holidays."
+    ],
+    "correct": 1
+  }
+];
+buildMC(document.getElementById('comp-qs'), compQs, 'comp');
+
+document.getElementById('check-comp').onclick = () => {
+  let correctCount = 0;
+  compQs.forEach((item, i) => {
+    document.getElementsByName('comp' + i).forEach(radio => {
+      const label = radio.parentElement;
+      label.classList.remove('correct', 'wrong');
+      if(parseInt(radio.value) === item.correct){
+        label.classList.add('correct');
+        if(radio.checked) correctCount++;
+      } else if(radio.checked){
+        label.classList.add('wrong');
+      }
+    });
+  });
+  const box = document.getElementById('score-box');
+  box.style.display = 'block';
+  box.textContent = `閱讀理解得分: ${correctCount} / ${compQs.length}`;
+  sendResult('閱讀理解 Comprehension', correctCount, compQs.length);
+};
+
+/* ---------- Google Sheets sync ---------- */
+function sendResult(quizType, score, total){
+  const name = localStorage.getItem('ngr_studentName') || '';
+  const url = localStorage.getItem('ngr_syncUrl') || '';
+  if(!url) return;
+  fetch(url, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({
+      name: name,
+      unit: document.title,
+      quizType: quizType,
+      score: score,
+      total: total,
+      timestamp: new Date().toISOString()
+    })
+  }).catch(() => {});
+}
+</script>
+<script src="points.js"></script>
+<script src="points-glue.js?v=20261118a"></script>
+</body>
+</html>
