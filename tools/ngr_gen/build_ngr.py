@@ -54,8 +54,13 @@ def page(T, lv, other_file):
         return '<input data-a="%d">' % (len(answers) - 1)
     ctext = re.sub(r'\[\[([^\]]+)\]\]', blank, d['cloze'])
     assert len(answers) == 10, (lv, len(answers))
-    bank = list(answers)
-    rnd.shuffle(bank)
+    # Word bank 要打亂：沒有任何字留在原來的題號位置，也沒有相鄰兩題照順序連在一起
+    idx = list(range(len(answers)))
+    while True:
+        rnd.shuffle(idx)
+        if all(i != p for p, i in enumerate(idx)) and all(idx[k + 1] != idx[k] + 1 for k in range(len(idx) - 1)):
+            break
+    bank = [answers[i] for i in idx]
     t = sub1(t, r'<strong>Word bank:</strong>.*?\n', '<strong>Word bank:</strong> %s\n' % ' &middot; '.join(bank))
     t = sub1(t, r'<div id="cloze-text">.*?</div>', '<div id="cloze-text">%s</div>' % ctext)
     j = lambda x: json.dumps(x, ensure_ascii=False, indent=2)
