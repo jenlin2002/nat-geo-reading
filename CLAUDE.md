@@ -29,6 +29,7 @@
 - 各站的做法：段考題庫 `sync.js`；圖解單字 `topic.html`；國家地理閱讀 `fixkit.js`（`points-glue.js` 載入）；英文測驗系統 `eqfix.js`；美式生活館 `lifefix.js`（engine.js、index.html 用）。英文測驗系統、美式生活館是「一題一題做、答完看解說」的形式，使用者選擇保留，只把結果頁改成訂正規則（只重做錯題、直到全對）。
 - 這個 repo：克漏字、聽力、閱讀理解三項都改用共用程式 `fixkit.js`（`points-glue.js` 動態載入它，每頁不用改）。（英文測驗系統用 `eqfix.js`、美式生活館用 `lifefix.js`，因為它們是一題一題的形式，規則相同、程式不同。）克漏字答錯的空格後面會標「→ 正解」。
 - **克漏字 Word bank 順序全部打亂（2026-12-08 使用者要求）**：原本 71 頁（week1～35 兩種程度＋extra）的字庫順序跟空格順序一樣，照順序就能填完。全部改成打亂：沒有任何字留在原本的題號位置、也沒有相鄰兩題照順序連在一起（固定種子＝檔名，字庫字形保留原樣，例如 mirror 對 mirrors）。`build_ngr.py` 也改成同樣規則，**新做的單元會自動打亂**。只改了 `<strong>Word bank:</strong>` 那一行，`clozeAnswers` 沒動。
+- **第 1～10 週＋extra 加上「🏠 回總目錄」按鈕（2026-12-08）**：原本只有一行很淡的「← 返回首頁 Back to Home」（week5 進階版、week9 簡化版連這行都沒有），改成跟第 11 週以後一樣的黃色圓角按鈕（inline style，連 `index.html`）。現在 71 頁左上角都有。
 - **快取**：各頁用 `points-glue.js?v=…` 載入、glue 再用 `fixkit.js?v=…` 載入；改了這兩支要把 v 一起改（32 頁用 sed 換），不然瀏覽器會用舊版（使用者 10-18 看到沒有「訂正錯誤」就是舊版快取）。
 
 - **Android 安裝的 App 裡點測驗分頁沒反應（2026-10-24 修）**：那個 App 的瀏覽器沒有語音引擎（`window.speechSynthesis` 不存在），各頁的分頁按鈕先呼叫 `window.speechSynthesis.cancel()` 就出錯、分頁切不過去。31 頁的 `cancel()` 都改成 `window.speechSynthesis && window.speechSynthesis.cancel()`。**新頁面用到語音一律先判斷有沒有 speechSynthesis。**（英文測驗系統、美式生活館、圖解單字原本就有判斷，用沒有語音的瀏覽器模擬測過分頁都能切。）同時修了電腦版克漏字上方多出一條空的黃色框（`.fk-bar[hidden]` 沒藏起來）。版本號改 `?v=20261024a`。
