@@ -166,11 +166,12 @@
           QUIZZES.forEach(function (o) {
             if (o.sent || !o.kit) return;
             var its = o.items(), miss = its.filter(function (it) { return !it.value(); }).length;
-            todo.push(miss ? (o.name + '還有 ' + miss + ' 題沒作答') : (o.name + '已作答完，還沒按「送出成績」'));
+            todo.push(miss ? (o.name + '還有 ' + miss + ' 題沒作答') : (o.name + '已作答完，還沒按「確認交卷」'));
           });
-          var msg = '「' + q.name + '」已送出成績：' + score + ' / ' + total + ' 題答對（畫面已標出每題對錯與正確答案）。';
-          if (pending) msg += '\n\n有 ' + (total - score) + ' 題錯了，按上方「✏️ 訂正錯誤」訂正，全部訂正完再補送 1 點！';
-          msg += todo.length ? '\n\n還有單元沒完成：\n' + todo.join('\n') : '\n\n三個單元都送出了，太棒了！';
+          var msg = '「' + q.name + '」已交卷：' + score + ' / ' + total + ' 題答對（畫面已標出每題對錯與正確答案）。';
+          if (pending) msg += '\n\n有 ' + (total - score) + ' 題錯了，按上方「✏️ 訂正錯誤」訂正，全部訂正完再按「📤 送出成績」記點數（再補送 1 點）！';
+          else msg += '\n\n全對！按上方「📤 送出成績」才會記點數。';
+          msg += todo.length ? '\n\n還有單元沒完成：\n' + todo.join('\n') : '\n\n三個單元都交卷了，記得每個都要按「📤 送出成績」！';
           setTimeout(function () { alert(msg); }, 50);
         }
       });
@@ -179,7 +180,7 @@
   if (window.FixKit) init();
   else {
     var me = document.currentScript && document.currentScript.src, fk = document.createElement('script');
-    fk.src = (me ? me.replace(/[^\/]*$/, '') : '') + 'fixkit.js?v=20261118a';
+    fk.src = (me ? me.replace(/[^\/]*$/, '') : '') + 'fixkit.js?v=20261216a';
     fk.onload = init;
     document.head.appendChild(fk);
   }
